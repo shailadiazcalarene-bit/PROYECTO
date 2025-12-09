@@ -1,0 +1,41 @@
+<!-- templates/cargadores/crear.html -->
+{% extends "base.html" %}
+
+{% block title %}Nuevo Cargador{% endblock %}
+
+{% block content %}
+<!-- Fondo azul claro para coherencia visual -->
+<div class="bg-blue-50 py-6 px-2 min-h-screen">
+    <div class="max-w-sm mx-auto bg-white border border-gray-300 shadow-sm rounded-md p-4">
+      <div class="flex items-center justify-center mb-3">
+        <i class="fas fa-charging-station text-blue-700 text-xl animate-bounce"></i>
+        <h2 class="ml-2 text-xl font-bold text-blue-900">
+          {% if modo == 'modificar' %}Modificar Cargador{% else %}Insertar Cargador{% endif %}
+        </h2>
+      </div>
+  
+      <form id="cargadorForm" method="POST" novalidate class="space-y-2 text-xs">
+        {% csrf_token %}
+        {% for field in form %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-gray-700">
+              {{ field.label }}
+            </label>
+            {{ field }}
+            {% if field.errors %}
+              <p class="text-red-600 text-xs mt-1">{{ field.errors|striptags }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+  
+        <div class="flex justify-end pt-1">
+          <button type="submit"
+                  class="inline-flex items-center gap-1 bg-blue-600 text-white font-medium py-1 px-3 rounded hover:bg-blue-700 transition transform hover:scale-105 text-xs">
+            <i class="fas fa-plus-circle"></i> {% if modo == 'modificar' %}Modificar{% else %}Insertar{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+{% endblock %}

@@ -1,88 +1,71 @@
 from django import forms
 from .models import *
 
-
-
-class AnimalForms(forms.ModelForm):
-        
+class RegistroForm(forms.ModelForm):
     class Meta:
-        model=Animal
-        fields='__all__' #[ si se quiere poner un campo en especifico]
+        model = Usuario
+        fields = ['username', 'password']
         widgets = {
-            'nombre': forms.TextInput(attrs={
-                'class': 'block w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500',
-                'placeholder': 'Ej. Luna'
+            'username': forms.TextInput(attrs={
+                "class": "mt-1 block w-full border border-gray-700 rounded-md p-2 bg-gray-800 text-white focus:ring-yellow-500 focus:border-yellow-500",
+                "placeholder": "Tu usuario"
             }),
-            'especie': forms.Select(attrs={
-                'class': 'block w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500'
-            }),
-            'edad': forms.NumberInput(attrs={
-                'class': 'block w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500',
-                'min': '0',
-                'placeholder': 'Ej. 3'
-            }),
-            'sexo': forms.Select(attrs={
-                'class': 'block w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500'
-            }),
-            'disponibleAdopcion': forms.CheckboxInput(attrs={
-                'class': 'h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500'
+            'password': forms.PasswordInput(attrs={
+                "class": "mt-1 block w-full border border-gray-700 rounded-md p-2 bg-gray-800 text-white focus:ring-yellow-500 focus:border-yellow-500",
+                "placeholder": "********"
             }),
         }
 
-class AtencionMForms(forms.ModelForm):
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data['password'])
+        user.rol = 'cliente'
+        if commit:
+            user.save()
+        return user
+
+class CargadorForm(forms.ModelForm):
     class Meta:
-        model = AtencionMedica
-        fields = '__all__'
+        model = Cargador
+        fields = ['ubicacion', 'tipo_carga', 'operador', 'estado']
+
+
+class ReporteForm(forms.ModelForm):
+    class Meta:
+        model = Reporte
+        fields = ['cargador', 'tipo_fallo', 'descripcion', 'foto']
         widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-input'}),
-            'animalA': forms.Select(attrs={'class': 'form-input'}),
-            'veterinario': forms.Select(attrs={'class': 'form-input'}),
-            'fecha_hora': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-input'}),
+            'cargador': forms.Select(attrs={
+                'class': 'w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400'
+            }),
+            'tipo_fallo': forms.TextInput(attrs={
+                'class': 'w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400',
+                'placeholder': 'Ejemplo: No carga correctamente'
+            }),
+            'descripcion': forms.Textarea(attrs={
+                'rows': 3,
+                'class': 'w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400',
+                'placeholder': 'Describe el fallo del cargador...'
+            }),
+            'foto': forms.ClearableFileInput(attrs={
+                'class': 'w-full text-sm text-gray-700 border border-gray-300 rounded-md px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400'
+            }),
+        }
+class ValidacionForm(forms.ModelForm):
+    class Meta:
+        model = Validacion
+        fields = ['confirmado']
+        widgets = {
+            'confirmado': forms.RadioSelect(choices=[(True, 'Confirmar'), (False, 'Rechazar')])
         }
 
-class VacunacionForm(forms.ModelForm):
-    class Meta:
-        model = Vacunacion
-        fields = '__all__'
-        widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-input'}),
-            'animalA': forms.Select(attrs={'class': 'form-input'}),
-            'veterinario': forms.Select(attrs={'class': 'form-input'}),
-            'fecha_hora': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-input'}),
-            'vacuna': forms.Select(attrs={'class': 'form-input'}),
-        }
-
-
-class ConsultaForm(forms.ModelForm):
-    class Meta:
-        model = Consulta
-        fields = '__all__'
-        widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-input'}),
-            'animalA': forms.Select(attrs={'class': 'form-input'}),
-            'veterinario': forms.Select(attrs={'class': 'form-input'}),
-            'fecha_hora': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-input'}),
-            'diagnostico': forms.Textarea(attrs={'rows': 3, 'class': 'form-input'}),
-            'tratamiento': forms.Textarea(attrs={'rows': 3, 'class': 'form-input'}),
-        }
-
-
-class VeterinarioForms(forms.ModelForm):
-        
-    class Meta:
-        model=Veterinario
-        fields='__all__' 
-
-class VacunaForms(forms.ModelForm):
-        
-    class Meta:
-        model=Vacuna
-        fields='__all__' 
-   
-      
-
-    
-
-
-       
-            
+                
+#class SolicitudForm(forms.ModelForm):
+#    class Meta:
+#        model = Solicitud
+#        fields = ['animalS', 'usuarioS', 'accion']
+#        widgets = {
+#            'animalS': forms.Select(attrs={'class': 'form-select'}),
+#            'usuarioS': forms.Select(attrs={'class': 'form-select'}),
+#            'accion': forms.Select(attrs={'class': 'form-select'}),
+#        }

@@ -15,54 +15,64 @@
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .fade-bg {
+      transition: background-image 1s ease-in-out;
+    }
+    .blur-overlay {
+      position: fixed;
+      inset: 0;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: -1;
+    }
   </style>
 </head>
-<body class="bg-cover bg-center h-screen w-screen" style="background-image: url('{% static "img/gemini1.png" %}');">
+<body class="h-screen w-screen text-white bg-cover bg-center fade-bg flex flex-col justify-between" style="background-image: url('{% static "img/mapa_cargadores1.png" %}');">
 
+  <div class="blur-overlay"></div>
+
+  <!-- Contenido principal centrado -->
   <div class="flex items-center justify-center h-full w-full">
-    <div class="bg-white shadow-md rounded-lg p-8 w-96 fade-in">
+    <div class="bg-gray-900 shadow-xl rounded-xl p-8 w-96 fade-in">
       <div class="flex items-center justify-center mb-6">
-        <i class="fas fa-cat text-blue-700 text-3xl animate-bounce"></i>
-        <h2 class="ml-2 text-2xl font-bold text-blue-900">Únete a nuestra familia veterinaria</h2>
+        <h2 class="text-2xl font-bold text-yellow-400">Crea tu cuenta y comienza tu experiencia</h2>
       </div>
 
       <form method="post" action="{% url 'register' %}" novalidate>
         {% csrf_token %}
 
-        {% if error %}
-          <div class="text-red-600 text-sm mb-4">{{ error }}</div>
+        {% if form.errors %}
+          <div class="text-red-400 text-sm mb-4">
+            {% for field in form %}
+              {% for error in field.errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
         {% endif %}
 
         <div class="mb-4">
-          <label for="username" class="block text-sm font-medium text-gray-700">Nombre de usuario</label>
-          <input type="text" id="username" name="username" required autocomplete="username"
-                 class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
-                 placeholder="hmora">
-        </div>
-
-        <div class="mb-4">
-          <label for="email" class="block text-sm font-medium text-gray-700">Correo electrónico</label>
-          <input type="email" id="email" name="email" required autocomplete="email"
-                 class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
-                 placeholder="correo@ejemplo.com">
+          <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-gray-200">Nombre de usuario</label>
+          {{ form.username }}
         </div>
 
         <div class="mb-6">
-          <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
-          <input type="password" id="password" name="password" required autocomplete="new-password"
-                 class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
-                 placeholder="********">
+          <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-gray-200">Contraseña</label>
+          {{ form.password }}
         </div>
 
         <button type="submit"
-                class="w-full flex items-center justify-center gap-2 bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-700 transition duration-200">
+                class="w-full flex items-center justify-center gap-2 bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-2 rounded transition duration-200 shadow-md">
           <i class="fas fa-user-plus"></i> Registrarse
         </button>
       </form>
 
-      <p class="mt-4 text-center text-sm text-gray-600">
+      <p class="mt-4 text-center text-sm text-gray-300">
         ¿Ya formas parte de nuestra comunidad?
-        <a href="{% url 'login' %}" class="text-blue-700 hover:underline">Inicia sesión aquí</a>
+        <a href="{% url 'login' %}" class="text-yellow-400 font-semibold hover:underline">Inicia sesión aquí</a>
       </p>
     </div>
   </div>
@@ -70,7 +80,6 @@
   <script>
     document.querySelector("form").addEventListener("submit", function(e) {
       const username = document.getElementById("username");
-      const email = document.getElementById("email");
       const password = document.getElementById("password");
 
       document.querySelectorAll(".error-msg").forEach(el => el.remove());
@@ -79,23 +88,21 @@
 
       if (username.value.trim() === "") {
         const msg = document.createElement("div");
-        msg.className = "error-msg text-red-600 text-sm mt-1";
+        msg.className = "error-msg text-red-400 text-sm mt-1";
         msg.textContent = "El nombre de usuario es obligatorio.";
         username.parentNode.appendChild(msg);
         valid = false;
-      }
-
-      if (email.value.trim() === "") {
+      } else if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ]+$/.test(username.value.trim())) {
         const msg = document.createElement("div");
-        msg.className = "error-msg text-red-600 text-sm mt-1";
-        msg.textContent = "El correo electrónico es obligatorio.";
-        email.parentNode.appendChild(msg);
+        msg.className = "error-msg text-red-400 text-sm mt-1";
+        msg.textContent = "El nombre de usuario solo debe contener letras.";
+        username.parentNode.appendChild(msg);
         valid = false;
       }
 
       if (password.value.trim() === "") {
         const msg = document.createElement("div");
-        msg.className = "error-msg text-red-600 text-sm mt-1";
+        msg.className = "error-msg text-red-400 text-sm mt-1";
         msg.textContent = "La contraseña es obligatoria.";
         password.parentNode.appendChild(msg);
         valid = false;

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="flex justify-center bg-gray-50 py-8 px-3">
+  <div class="bg-white border border-gray-300 shadow-md rounded-xl p-6 w-full max-w-4xl text-sm">
+
+    <!-- Encabezado -->
+    <h2 class="text-2xl font-bold text-gray-700 mb-6 text-center">Listado de Cargadores</h2>
+
+    <!-- Botón insertar -->
+    <div class="flex justify-end mb-5">
+      <a href="{% url 'insertar_cargador' %}"
+         class="inline-flex items-center gap-2 px-4 py-2 bg-gray-700 text-white text-sm font-medium rounded-lg shadow hover:bg-gray-800 transition transform hover:scale-105">
+        <i class="fas fa-plus-circle"></i>
+        <span>Insertar Cargador</span>
+      </a>
+    </div>
+
+    <!-- Tabla -->
+    <div class="overflow-x-auto">
+      <table class="min-w-full bg-white border border-gray-200 shadow-sm rounded-lg text-xs">
+        <thead class="bg-gray-700 text-white">
+          <tr>
+            <th class="px-4 py-2 text-left font-medium">Ubicación</th>
+            <th class="px-4 py-2 text-left font-medium">Tipo</th>
+            <th class="px-4 py-2 text-left font-medium">Operador</th>
+            <th class="px-4 py-2 text-left font-medium">Estado</th>
+            <th class="px-4 py-2 text-center font-medium">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for i in cargadores %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-2 text-gray-700">{{ i.ubicacion }}</td>
+            <td class="px-4 py-2 text-gray-700">{{ i.tipo_carga }}</td>
+            <td class="px-4 py-2 text-gray-700">{{ i.operador }}</td>
+            <td class="px-4 py-2 text-gray-700">{{ i.estado }}</td>
+            <td class="px-4 py-2 text-center">
+    
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="px-4 py-3 text-center text-gray-500">No hay cargadores registrados.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

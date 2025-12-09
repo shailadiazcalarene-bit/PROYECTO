@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="flex justify-center bg-blue-50 py-8 px-3">
+  <div class="bg-white border border-blue-300 shadow-md rounded-xl p-6 w-full max-w-5xl text-sm">
+
+    <!-- Encabezado -->
+    <h2 class="text-2xl font-bold text-blue-700 mb-5 text-center">Listado de Reportes</h2>
+
+    <!-- Tabla -->
+    <div class="overflow-x-auto">
+      <table class="min-w-full bg-white border border-blue-200 shadow-sm rounded text-xs">
+        <thead class="bg-blue-600 text-white">
+          <tr>
+            <th class="px-4 py-2 text-left font-medium">Cargador</th>
+            <th class="px-4 py-2 text-left font-medium">Tipo de fallo</th>
+            <th class="px-4 py-2 text-left font-medium">Descripción</th>
+            <th class="px-4 py-2 text-center font-medium">Foto</th>
+            <th class="px-4 py-2 text-center font-medium">Fecha</th>
+            <th class="px-4 py-2 text-center font-medium">Estado</th>
+            <th class="px-4 py-2 text-center font-medium">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-blue-100">
+          {% for i in reportes %}
+          <tr class="hover:bg-blue-50">
+            <td class="px-4 py-2 text-blue-900">{{ i.cargador }}</td>
+            <td class="px-4 py-2 text-blue-900">{{ i.tipo_fallo }}</td>
+            <td class="px-4 py-2 text-blue-900">{{ i.descripcion }}</td>
+            <td class="px-4 py-2 text-center">
+              {% if i.foto %}
+                <img src="{{ i.foto.url }}" alt="Foto del reporte" class="h-16 w-16 object-cover rounded">
+              {% else %}
+                <span class="text-gray-400 text-xs">Sin foto</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-2 text-center">{{ i.creado_en|date:"d/m/Y H:i" }}</td>
+            <td class="px-4 py-2 text-center">
+              {% if i.estado == "pendiente" %}
+                <span class="text-yellow-600 font-semibold">Pendiente</span>
+              {% elif i.estado == "en_proceso" %}
+                <span class="text-blue-600 font-semibold">En proceso</span>
+              {% elif i.estado == "resuelto" %}
+                <span class="text-green-600 font-semibold">Resuelto</span>
+              {% else %}
+                {{ i.estado }}
+              {% endif %}
+            </td>
+            <td class="px-4 py-2 text-center space-x-1">
+              {% if i.estado == "pendiente" %}
+                <a href="{% url 'cambiar_estado_reporte' i.pk 'en_proceso' %}"
+                   class="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition text-xs">En proceso</a>
+                <a href="{% url 'cambiar_estado_reporte' i.pk 'resuelto' %}"
+                   class="px-2 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition text-xs">Resuelto</a>
+              {% elif i.estado == "en_proceso" %}
+                <a href="{% url 'cambiar_estado_reporte' i.pk 'resuelto' %}"
+                   class="px-2 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition text-xs">Resuelto</a>
+              {% elif i.estado == "resuelto" %}
+                <span class="text-gray-400 text-xs">Sin acciones</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="px-4 py-3 text-center text-gray-500">No hay reportes registrados.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

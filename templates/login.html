@@ -15,80 +15,91 @@
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .fade-bg {
+      transition: background-image 1s ease-in-out;
+    }
+    .blur-overlay {
+      position: fixed;
+      inset: 0;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: -1;
+    }
   </style>
 </head>
-<body class="bg-cover bg-center h-screen w-screen" style="background-image: url('{% static "img/gemini1.png" %}');">
+<body class="h-screen w-screen text-white bg-cover bg-center fade-bg flex flex-col justify-between">
 
+  <div class="blur-overlay"></div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert 
+                  {% if message.tags == 'success' %}bg-green-100 text-green-700 border border-green-400{% endif %}
+                  {% if message.tags == 'error' %}bg-red-100 text-red-700 border border-red-400{% endif %}
+                  p-2 rounded mt-2 text-sm">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Contenido principal centrado -->
   <div class="flex items-center justify-center h-full w-full">
-    <div class="bg-white bg-opacity-95 border-2 border-blue-900 shadow-xl rounded-xl p-8 w-96 fade-in">
+    <div class="bg-gray-900 shadow-xl rounded-xl p-8 w-96 fade-in">
       <div class="flex items-center justify-center mb-6">
-        <i class="fas fa-dog text-blue-700 text-3xl animate-bounce"></i>
-        <h2 class="ml-2 text-2xl font-bold text-blue-900">Iniciar Sesión</h2>
+        <h2 class="text-2xl font-bold text-yellow-400">Iniciar Sesión</h2>
       </div>
 
       <form method="post" action="{% url 'login' %}" novalidate>
         {% csrf_token %}
 
         {% if error %}
-          <div class="text-red-600 text-sm mb-4">{{ error }}</div>
+          <div class="text-red-400 text-sm mb-4">{{ error }}</div>
         {% endif %}
 
         <div class="mb-4">
-          <label for="username" class="block text-sm font-medium text-gray-700">Usuario</label>
+          <label for="username" class="block text-sm font-medium text-gray-200">Usuario</label>
           <input type="text" id="username" name="username" required autocomplete="username"
-                 class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
+                 class="mt-1 block w-full border border-gray-700 rounded-md p-2 bg-gray-800 text-white focus:ring-yellow-500 focus:border-yellow-500"
                  placeholder="Tu usuario">
         </div>
 
         <div class="mb-6">
-          <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+          <label for="password" class="block text-sm font-medium text-gray-200">Contraseña</label>
           <input type="password" id="password" name="password" required autocomplete="current-password"
-                 class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
+                 class="mt-1 block w-full border border-gray-700 rounded-md p-2 bg-gray-800 text-white focus:ring-yellow-500 focus:border-yellow-500"
                  placeholder="********">
         </div>
 
         <button type="submit"
-                class="w-full flex items-center justify-center gap-2 bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-700 transition duration-200">
-          <i class="fas fa-sign-in-alt"></i> 
+                class="w-full flex items-center justify-center gap-2 bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-2 rounded transition duration-200 shadow-md">
+          <i class="fas fa-sign-in-alt"></i> Entrar
         </button>
       </form>
 
-      <p class="mt-4 text-center text-sm text-gray-600">
+      <p class="mt-4 text-center text-sm text-gray-300">
         ¿No tienes una cuenta?
-        <a href="{% url 'register' %}" class="text-blue-700 hover:underline">Regístrate aquí</a>
+        <a href="{% url 'register' %}" class="text-yellow-400 font-semibold hover:underline">Regístrate aquí</a>
       </p>
     </div>
   </div>
 
+  <!-- Carrusel de fondo -->
   <script>
-    document.querySelector("form").addEventListener("submit", function(e) {
-      const username = document.getElementById("username");
-      const password = document.getElementById("password");
+    const images = [
+      "{% static 'img/mapa_cargadores1.png' %}",
+      "{% static 'img/mapa_cargadores2.png' %}"
+    ];
+    let index = 0;
 
-      document.querySelectorAll(".error-msg").forEach(el => el.remove());
+    function changeBackground() {
+      document.body.style.backgroundImage = `url('${images[index]}')`;
+      index = (index + 1) % images.length;
+    }
 
-      let valid = true;
-
-      if (username.value.trim() === "") {
-        const msg = document.createElement("div");
-        msg.className = "error-msg text-red-600 text-sm mt-1";
-        msg.textContent = "El nombre de usuario es obligatorio.";
-        username.parentNode.appendChild(msg);
-        valid = false;
-      }
-
-      if (password.value.trim() === "") {
-        const msg = document.createElement("div");
-        msg.className = "error-msg text-red-600 text-sm mt-1";
-        msg.textContent = "La contraseña es obligatoria.";
-        password.parentNode.appendChild(msg);
-        valid = false;
-      }
-
-      if (!valid) {
-        e.preventDefault();
-      }
-    });
+    window.onload = () => {
+      changeBackground();
+      setInterval(changeBackground, 5000);
+    };
   </script>
 
 </body>
